@@ -1,0 +1,307 @@
+﻿Stageverslag Willem van  Ede
+
+
+  
+________________
+
+Inleiding
+Dit stageverslag beschrijft mijn stage bij Depositado, een digitaal bureau gevestigd in Ede, in het kader van de opleiding MBO Software Developer. De stageperiode liep van 1 september t/m 23 januari 2026] en omvatte 40 uur per week.
+Depositado is opgericht in 1999 en viert dit jaar haar 27e verjaardag. Het bedrijf richt zich op maatwerk webontwikkeling (voornamelijk met MODX CMF, incidenteel Laravel), de ontwikkeling van custom plugins en tools, en hosting, beheer en support voor een vast klantenbestand. Met een klein, hecht team van 6-9 vaste medewerkers en drie stagiaires kenmerkt Depositado zich door korte communicatielijnen, pragmatische keuzes en een sterke focus op kwaliteit en stabiliteit.
+Tijdens mijn stage heb ik meegewerkt aan zowel klantprojecten als interne tools. Mijn belangrijkste bijdrage was de ontwikkeling van Metransfer, een schaalbare, interne WeTransfer-kloon voor veilige bestandsoverdracht. Daarnaast heb ik gewerkt aan diverse bugfixes, feature-ontwikkeling, interne scripts en tools, en heb ik intensief ervaring opgedaan met moderne webtechnieken, Linux als ontwikkelomgeving en DevOps-gerelateerde vraagstukken.
+Dit verslag is opgebouwd rond drie hoofddelen, conform de stageopdrachten:
+* Opdracht 1 – Onderzoekend: analyse van de werkwijze, samenwerking, versiebeheer en beveiliging bij Depositado.
+* Opdracht 2 – Toegepast: een diepgaande review van Arch Linux (en later Omarchy) als ontwikkelomgeving voor webdevelopment.
+* Opdracht 3 – Archiverend: technische uitwerking en reflectie op het Metransfer-project, met focus op de meest uitdagende onderdelen.
+Verder beschrijf ik vier persoonlijke leerdoelen die ik tijdens de stage heb nagestreefd, variërend van ontwerpvaardigheden in Figma tot Vim/Neovim-productiviteit en verbetering van soft skills.
+Het doel van dit verslag is niet alleen om de uitgevoerde werkzaamheden en opdrachten te documenteren, maar ook om te reflecteren op wat ik heb geleerd, welke keuzes ik heb gemaakt en hoe deze stage mij heeft voorbereid op een rol als webdeveloper in een professioneel team. Ik hoop dat dit verslag een helder beeld geeft van mijn ontwikkeling, mijn technische bijdragen en de lessen die ik meeneem naar mijn verdere loopbaan.
+Met trots presenteer ik dit verslag als afsluiting van een intensieve, leerzame en bovenal plezierige stageperiode bij Depositado.
+Opdracht 1 – Onderzoekend
+Beschrijving stagebedrijf en mijn werkzaamheden  
+Mijn stage loop ik bij Depositado, een digitaal bureau gevestigd in Ede. Het bedrijf is opgericht in 1999 en bestaat dit jaar 26 jaar. Depositado heeft 8 tot 10 vaste medewerkers en daarnaast drie stagiaires (inclusief mijzelf). Er wordt niet gewerkt met freelancers maar een van de designers werkt wel remote vanuit Thailand.
+Depositado richt zich op:
+* Maatwerk webontwikkeling (voornamelijk MODX CMF en af en toe wat Laravel)
+* Ontwikkeling van custom plugins en tools voor MODX
+* Hosting, beheer en support voor een vast klantenbestand
+Mijn werkzaamheden
+Ik werk 5 dagen per week, 8 uur per dag (40 uur/week).
+Omdat het team klein is, is er geen apart development-team. Taken worden flexibel opgepakt.
+Tot nu toe heb ik gewerkt aan:
+* Een interne “Metransfer-kloon” (veilige grote-bestanden-overdracht-tool)
+* Een eigen alternatief voor OneTimeSecret
+* Kleine bugfixes en features voor bestaande klantwebsites (voornamelijk MODX en Wordpress)
+* Samen met een collega-stagiaire diverse interne scripts en tools
+Onderzoeksvraag 1: Hoe wordt er samengewerkt om een product te realiseren?
+Versiebeheer
+Depositado gebruikt een self-hosted bare Git repository die draait op een DigitalOcean droplet. Dit is dus geen Gitea, GitLab of GitHub, maar een kale Git-server waar alleen de binary image (de .git-map) staat.  
+Werkwijze:
+* Iedereen clone’t lokaal via SSH (git clone user@ip:/path/to/repo.git)
+* We werken met branches: master (productie), develop en feature/xxx of bugfix/xxx
+* Na afronding push je je feature-branch naar de server.
+* Vervolgens was ik zelf verantwoordelijk voor het mergen van de nieuwe branch naar de master branch.
+
+
+
+
+
+
+Code reviews & pair programming
+Code reviews zijn niet systematisch ingevoerd als vast onderdeel van het ontwikkelproces. Wanneer ik vragen heb over mijn code of feedback wens, kan ik terecht bij meerdere teamleden (voornamelijk senior developers of de andere stagiaire). Over het algemeen wordt echter van mij verwacht dat ik zelf verantwoordelijk ben voor de kwaliteit en correctheid van mijn eigen code.
+Met mijn collega-stagiaire heb ik regelmatig pair programming toegepast, met name bij de ontwikkeling van interne projecten en tools. Deze samenwerking bleek waardevol voor het snel oplossen van problemen, het delen van kennis en het verbeteren van de codekwaliteit in een vroeg stadium
+Planning – Asana
+Alle taken staan in één groot Asana-bord met de kolommen Backlog → Inplannen→ Activiteiten per dag→ Waiting for approval→ Done.
+Elke ochtend 09:15 korte stand-up (max. 10 min).
+  
+
+________________
+
+
+Communicatie – Slack + 1Password
+Dagelijkse communicatie via Slack (kanalen per klant + interne kanalen).
+Alle credentials, API-keys en wachtwoorden staan uitsluitend in 1Password (team-vault).
+  
+
+
+
+Onderzoeksvraag 2: Hoe wordt de source code en eventuele data veilig gesteld?
+Source code
+* Centrale opslag: bare Git repository op een DigitalOcean droplet (Ubuntu)
+* Toegang uitsluitend via SSH-keys (geen wachtwoorden)
+* Websites van klanten worden regelmatig gebackuped: Varierend van 1 keer per 24 uur tot 1 keer per 2 uur.
+* Continue on-site backup, deze backup wordt ook weer continu offsite gecloned.
+Hosting & servers
+* Het grootste gedeelte van de klantwebsites draait op een grote gedeelde high-performance server bij een Nederlandse hoster → subsites via Nginx reverse proxy en virtuele hosts
+* Voor projecten met cronjobs of hogere eisen: aparte DigitalOcean droplets
+
+
+Databases
+* Hoofdzakelijk managed MySQL/MariaDB bij Combell
+* Automatische dagelijkse backups (14–30 dagen retentie)
+* Credentials alleen in 1Password en .env-bestanden (staan in .gitignore)
+
+
+Extra beveiliging
+* Cloudflare op de meeste sites (DDoS + WAF)
+* Let’s Encrypt SSL (automatisch)
+* Maandelijkse updates en security-scans
+Reflectie  
+Het werken met een kale bare Git-server in plaats van een fancy platform zoals GitLab of GitHub vond ik in het begin even wennen, maar het is supersnel en geeft volledige controle. Je merkt dat Depositado na 26 jaar precies heeft gekozen voor tools die werken zonder onnodige poespas.
+De korte lijnen en dagelijkse stand-up maken dat zelfs met een klein team de kwaliteit en het overzicht hoog blijven.
+Voor mij was dit een waardevolle les: je hebt geen dure enterprise-tools nodig om professioneel en veilig te werken.
+________________
+Opdracht 2 - Toegepast
+Review: Arch Linux als ontwikkelomgeving – met focus op webdevelopment (Nginx + Docker)
+Beoordeling: 9,5 / 10 ★★★★★★★★★☆
+Tijdens mijn stage ben ik volledig overgestapt naar Arch Linux als primaire ontwikkel- en dagelijks besturingssysteem. Wat begon als “even proberen in een VM” is uitgegroeid tot mijn favoriete omgeving om te werken, vooral voor webdevelopment. Arch is geen kant-en-klaar systeem zoals Windows of Ubuntu, maar een distro die je helemaal zelf bouwt – en juist dat maakt het zo ontzettend krachtig en leuk.
+Hoe werkt Arch Linux?
+Arch volgt het KISS-principe (Keep It Simple, Stupid) en het rolling-release model. Je installeert een minimale basis en voegt daarna alleen toe wat je nodig hebt via de uitstekende pakketbeheerder pacman en de AUR (Arch User Repository). Alles is altijd up-to-date; je krijgt beveiligingsupdates en nieuwe features vaak weken of maanden eerder dan op distributies met vaste releases.
+De Wiki van Arch is legendarisch: waarschijnlijk de beste documentatie die er bestaat voor Linux-distributies. Als je iets wilt weten (van het opzetten van een HiDPI-scherm tot het fine-tunen van Nginx met HTTP/3), staat het daar stap-voor-stap uitgelegd.
+Webdevelopment op Arch: Nginx, Docker en meer
+Voor webdevelopment gebruik ik vooral deze stack:
+Nginx als webserver/reverse proxy
+PHP-FPM (8.4.15)
+MariaDB lokaal of PostgreSQL via een docker container
+Docker + Docker Compose voor alles wat ik niet native wil draaien
+Node.js en npm voor Frontend Compilatie etc
+Alles installeer je met één regel pacman of een AUR-helper (ik gebruik Yay maar Paru is ook een goede optie). Geen gedoe met oude pakketten of PPA’s zoals op Ubuntu.
+Het opzetten van een nieuw project is inderdaad ingewikkelder dan op Windows met Laragon of Herd – dat geef ik eerlijk toe. Op Windows klik je een programmaatje aan en je hebt Nginx + PHP + MySQL in één keer draaien. Op Arch moet je zelf de config-bestanden schrijven (/etc/nginx/sites-available), gebruikers en permissies regelen, systemd-services aanmaken, enzovoort.
+Maar juist dat “zelf doen” geeft ontzettend veel voldoening en inzicht. Als iets kapot gaat, weet je precies waarom en hoe je het oplost. En als het eenmaal draait, is het bliksemsnel en volledig naar jouw wensen ingericht.
+Wat ik mis… en zelf heb opgelost
+In het begin miste ik twee Windows-tools heel erg:
+Een fatsoenlijke color picker (zoals de ingebouwde van Windows 11)
+Een snelle snipping tool met direct kopiëren naar clipboard
+Op Arch kon ik echt niets vinden wat 100% aan mijn wensen voldeed. Dus heb ik ze allebei zelf gebouwd in Python:
+Colorpicker: maakt gebruik van GTK4, Pillow, NumPy en Cairo. Met de globale hotkey Super+Shift+C opent hij, je klikt op een pixel en hij kopieert direct de hexcode naar je clipboard. Ook een klein zwevend venster met live preview en de mogelijkheid om kleuren te pinnen.
+Snipping tool: ook Python + GTK4 + Pillow + NumPy + Cairo (voor de annotaties). Hotkey Super+PrintScreen → selecteer een gebied met de muis → direct tekenen met pijlen, rechthoeken, tekst en blur-tool → kopieer naar clipboard of sla op als PNG. Werkt native op zowel Wayland als X11 (via grim/slurp fallback).
+Beide tools draaien als native Wayland-clients, voelen bliksemsnel aan en hebben precies de features die ik wilde. Ik ben nog van plan om ze aan te bieden als AUR packages zodat medestudenten en andere Arch-gebruikers ze ook makkelijk kunnen installeren.
+Dat je iets mist, het in een paar uur zelf bouwt met precies de libraries die jij wilt, en het daarna naadloos integreert in je workflow met je eigen hotkeys… dat is precies waarom Arch zo verslavend lekker is.
+Update: mijn Archlinux installatie is helaas gesneuveld, ben nu overgestapt op Omarchy, een arch linux distributie gemaakt door DHH, de ontwikkelaar achter Ruby on Rails. Ik ben mijn zelfgemaakte tools helaas kwijtgeraakt maar Omarchy heeft een goede snipper/color picker ingebouwd dus ik hoef ook geen nieuwe te maken.
+
+
+Arch Linux versus Windows als ontwikkelomgeving
+Aspect
+	Arch Linux
+	Windows
+	Snelheid & responsiviteit
+	Extreem snel, geen onnodige services
+	Voelt vaak traag na verloop van tijd
+	Aanpassingsvermogen
+	100% naar jouw wensen
+	Beperkt door Microsoft-keuzes
+	Up-to-date software
+	Altijd de nieuwste versies
+	Vaak verouderde pakketten (vooral PHP)
+	Standaard tools
+	Alles via terminal, enorm krachtig
+	GUI-tools (Laragon, Herd, WSL)
+	Leercurve
+	Steil in het begin
+	Makkelijk beginnen
+	Bloat
+	Geen
+	Heel veel (telemetrie, Candy Crush…)
+	Gaming/Steam/Adobe etv
+	Nog steeds minder goed
+	Beter (voor nu)
+	Kortom: ja, het kost in het begin meer tijd en energie, maar je krijgt er een systeem voor terug dat precies doet wat jij wilt, razendsnel is en waar je ontzettend veel van leert.
+Conclusie
+Arch Linux is niet voor iedereen. Als je gewoon snel iets werkend wilt hebben en geen zin hebt om in config-bestanden te duiken, pak dan Windows met Herd/Laragon of Ubuntu. Maar als je houdt van volledige controle, cutting-edge software, een supersnel en schoon systeem én je wilt écht begrijpen hoe dingen onder de motorkap werken – dan is Arch ongeëvenaard.
+Ik geef Arch Linux een 9,5 uit 10.
+Het enige halve puntje dat ik aftrek is omdat het af en toe nog wel eens een middag kan kosten om iets werkend te krijgen (vooral met Nvidia-drivers of Wayland in het verleden), maar zelfs dat hoort erbij en maakt de overwinning des te zoeter.
+Arch is niet alleen een besturingssysteem. Het is een manier van werken, een filosofie en – voor mij – de leukste ontwikkelomgeving die er bestaat.
+BTW: I use Arch btw. 😏
+________________
+Opdracht 3 – Archiverend
+Ontwikkeling van Metransfer – een schaalbare interne WeTransfer-kloon
+Tijdens mijn stage bij Depositado heb ik als hoofdproject een volledig eigen, interne bestandsoverdracht-tool gebouwd genaamd Metransfer. Dit is een veilige WeTransfer-achtige applicatie waarmee medewerkers en klanten grote bestanden (tot 5 x 1gb) tijdelijk kunnen delen zonder dat deze via e-mail of onveilige diensten gaan.
+Het project is bedacht door Andre en vervolgens door Luka(een van mijn mede stagiaires) en mij uitgewerkt en gerealiseerd. Het draait nu in productie op een eigen DigitalOcean droplet en wordt regelmatig gebruikt door het hele team.
+
+
+  
+
+Hieronder archiveer ik de twee meest uitdagende en leerzame onderdelen waar ik het meest trots op ben:
+1. Client-side ZIP-generatie met streaming downloads (grootste performance-winst)
+Probleem
+In de eerste versie werden alle bestanden bij een download eerst naar de PHP-server gestuurd, daar in een ZIP verpakt en daarna pas naar de gebruiker gestuurd.
+Gevolg: bij bestanden van een paar honderd MB of meerdere bestanden tegelijk schoot PHP-FPM en Nginx naar 100 % CPU en geheugen → timeout → 504 Gateway Timeout. De hele droplet werd instabiel terwijl er maar één gebruiker aan het downloaden was.
+Oplossing
+Ik heb de complete ZIP-generatie naar de browser verplaatst met behulp van de npm-package client-zip (versie 2.3.0).
+Hoe het nu werkt:
+
+
+De browser haalt eerst een JSON-lijst op met alle directe download-URL’s van Backblaze B2
+Vervolgens streamt de browser elk bestand rechtstreeks van B2 (geen tussenstop op onze server)
+client-zip bouwt ondertussen in de browser een geldig ZIP-bestand op uit de streams
+Zodra het ZIP bestand  klaar is, wordt het automatisch gedownload
+  
+
+Resultaat
+
+
+* De DigitalOcean droplet (2 vCPU / 2 GB RAM) blijft onder de 50 % belasting, zelfs bij grote downloads en parallel gebruik.
+* Timeouts behoren tot het verleden
+* Gebruikers zien een echte voortgangsbalk met percentage en welke file er op dat moment wordt binnengehaald
+* De oplossing schaalt oneindig: Ongeacht de grootte van bestanden blijft de load op de server vrijwel gelijk.
+
+
+Technieken gebruikt
+
+
+ReadableStream, Fetch API, async generators, client-zip, progress tracking
+
+
+2. Directe en chunked uploads naar Backblaze B2 zonder PHP-limieten
+Probleem
+Bij grote bestanden (> 500 MB–1 GB) liep ik constant tegen PHP- en Nginx-limieten aan:
+
+
+upload_max_filesize / post_max_size
+max_execution_time
+client_max_body_size in Nginx
+PHP-FPM op 100 % CPU tijdens één enkele upload
+
+
+Zelfs met alle limieten omhoog bleef het onstabiel en traag.
+
+
+  
+
+Oplossing
+Ik heb de upload volledig omgebouwd naar directe, chunked uploads naar Backblaze B2:
+
+
+Gebruiker selecteert bestand(en) → frontend splitst elk bestand in chunks van minimaal 5 MB en maximaal 10 MB.
+Backend start een multipart upload in B2 en genereert presigned URL’s voor elke chunk
+Browser uploadt elke chunk rechtstreeks naar B2 (weer geen belasting op onze droplet)
+Na de laatste chunk stuurt de browser de ETags door → backend voltooit de multipart upload in B2
+Bestand is klaar en link kan gedeeld worden
+
+
+
+
+
+
+Resultaat
+
+
+Bestanden van 1-5 GB  totaal worden zonder problemen geüpload
+PHP hoeft alleen maar een paar kleine JSON-requests te verwerken
+Geen enkele PHP- of Nginx-timeout meer
+
+
+Technieken gebruikt
+Laravel controller met AWS SDK v3 (B2 is S3-compatible), presigned URLs multipart upload (min. 5 MB chunks) ETag-verificatie en completeMultipartUpload
+
+
+Overige features die ik heb gebouwd (korte opsomming)
+
+
+Wachtwoordbeveiliging op transfers
+Vervaldatum + automatische verwijdering na X dagen
+Mooie, responsive UI met Tailwind CSS en Alpine.js
+Meerdere bestanden tegelijk selecteren en slepen
+Kopieerbare deel-link met één klik
+Nederlandse en engelse versie dmv Laravel lang
+Reflectie & geleerde lessen
+Dit project is verreweg het grootste en meest complexe dat ik ooit (grotendeels) zelfstandig heb gebouwd. Ik heb geleerd:
+
+
+Hoe je écht moet schalen zonder dure servers
+Dat “offload everything you can” vaak de beste architecturale keuze is
+Werken met streaming API’s en moderne browser-features
+Hoeveel impact een goede UX (voortgangsbalk, foutafhandeling) heeft op de gebruikerservaring
+Dat je met Laravel + een kleine VPS + B2 voor een paar euro per maand een tool kunt bouwen die beter presteert dan WeTransfer
+
+
+Metransfer wordt nu regelmatig gebruikt door mensen van Depositado en heeft al meerdere keren grote bestanden veilig en snel gedeeld met klanten – zonder dat iemand nog WeTransfer hoeft te gebruiken.
+Ik ben hier ontzettend trots op omdat ik een echt probleem heb opgelost dat het hele bedrijf raakte, en omdat de oplossing nu stabiel in productie draait.
+
+
+
+Leerdoelen
+Leerdoelen tijdens mijn stage
+Tijdens mijn stage heb ik, conform Bijlage 2, leerdoelen geformuleerd na de eerste vijf weken. Deze zijn gebaseerd op mijn eigen interesses en ontwikkeling, en op inzichten uit de tussentijdse evaluatie. Ik heb ze besproken met mijn praktijkopleider en BPV-docent om te zorgen dat ze haalbaar en realistisch zijn. In totaal heb ik aan vier leerdoelen gewerkt: twee vanuit persoonlijke groei (Figma-design en Linux-kennis), één gericht op productiviteit (Vim-motions) en één op softskills (uit de tussentijdse beoordeling, waar bleek dat ik nog kon groeien in sociale interacties). Hieronder beschrijf ik elk leerdoel volgens het stappenplan (doel/wens, realisatie, struikelblokken, beoordeling en tijdspad), inclusief hoe ik eraan heb gewerkt en wat het resultaat was.
+1. Leerdoel 1: Meer ervaring opbouwen met het ontwerpen van wireframes en grafische designs voor pagina's met behulp van Figma (vanuit eigen interesse).
+   * Doel/wens: Ik wilde mijn ontwerpvaardigheden verdiepen, omdat ik merkte dat ik nog niet vloeiend was in het creëren van professionele wireframes en designs, wat belangrijk is voor mijn verdere ontwikkeling als webdeveloper.
+   * Realisatie: Ik heb dit bereikt door regelmatig te oefenen in Figma aan echte projecten en door online tutorials te volgen (bijv. op YouTube en Figma's eigen resources).
+   * Struikelblokken: Mogelijke valkuilen waren tijdgebrek door lopende taken en gebrek aan directe begeleiding; ik heb dit opgelost door vaste tijdblokken in te plannen en mijn praktijkopleider in te schakelen voor tips.
+   * Beoordeling: Het doel is behaald als ik zelfstandig een complete wireframe-set kan presenteren.
+   * Tijdspad en voortgang: Gestart in week 2 maar formeel vastgesteld in week 10, regelmatig besproken met praktijkopleider.
+   * Resultaat: Ik heb nu meer ervaring met het gebruik van Figma voor wireframes en designs, en kan zelfstandig ontwerpen leveren die feedback-proof zijn.
+   * 2. Leerdoel 2: Meer kennis opdoen over servers en Linux (vanuit eigen interesse).
+   * Doel/wens: Ik wilde basiskennis opbouwen over servers en Linux, omdat ik dit tegenkwam in mijn taken maar er weinig ervaring mee had.
+   * Realisatie: Ik ben overgestapt naar Arch Linux als mijn persoonlijke OS en heb een DevOps-cursus gevolgd (online, met veel info over Linux shell-commando's en toepassingen zoals bash scripting, file management en server setup). Ik heb dit toegepast door een eenvoudige testserver op te zetten voor een persoonlijk project
+   * Struikelblokken: Valkuilen waren technische frustraties (bijv. installatiefouten) en beperkte tijd; ik heb dit aangepakt door te starten met basisoefeningen en hulp te vragen aan een collega met Linux-expertise.
+   * Beoordeling: Haalbaar als ik basiscommando's kan demonstreren en een kort script kan schrijven; vastgelegd in een logboek met screenshots en een demo aan mijn praktijkopleider.
+   * Tijdspad en voortgang: Begonnen in week 7. Geoefend door constant gebruik te maken van Arch en door een devops cursus te volgen.
+   * Resultaat: Ik heb nu een effectieve werkomgeving en ben in staat om eenvoudige shellscripts te schrijven.
+3. Leerdoel 3: Mijn output verhogen door Neovim/Vim motions te leren (vanuit eigen ontwikkeling).
+   * Doel/wens: Ik wilde efficiënter coderen om mijn productiviteit te verhogen, aangezien ik merkte dat ik tijd verloor met muisgebruik in editors.
+   * Realisatie: Ik heb dagelijks geoefend met Vim-tutorials (bijv. via vimtutor en online challenges) en Neovim geïntegreerd in mijn workflow voor code-editing. Ik heb dit toegepast op stage-taken, zoals het bewerken van scripts.
+   * Struikelblokken: Mogelijke obstakels waren de steile leercurve en gewenning; ik heb dit in de praktijk gebracht  door te starten met basis-motions en door wekelijks tijd te nemen om te verbeteren 
+   * Beoordeling: Succesvol als ik 10% tijd bespaar. Getest door een bepaald aantal handelingen uit te voeren met en zonder vim op een stuk code.
+   * Tijdspad en voortgang: Gestart in week 14, wekelijks geoefend met vimTutor .
+   * Resultaat: Mijn editing-snelheid is verbeterd, waardoor ik meer taken per dag af kan ronden.
+4. Leerdoel 4: Mijn softskills verbeteren, specifiek op een sociale manier omgaan met collega's en klanten (vanuit tussentijdse evaluatie).
+   * Doel/wens: Uit de tussentijdse beoordeling bleek dat ik nog kon groeien in communicatie, dus ik wilde leren om opener en proactiever interacties aan te gaan.
+   * Realisatie: Ik heb dit gedaan door deel te nemen aan standups en klantgesprekken en door regelmatig collega’s te vragen om feedback.
+   * Struikelblokken: Valkuilen waren verlegenheid en drukke schema's; ik heb dit opgelost door vaste momenten in plannen en door mijn praktijkopleider om begeleiding te vragen.
+   * Beoordeling: Behaald als collega's positieve feedback geven op mijn interactie.
+   * Tijdspad en voortgang: Begonnen na de tussentijdse evaluatie (week 10). Tussendoor een paar keer besproken met stagebegeleider
+   * Resultaat: Ik voel me nu comfortabeler in sociale situaties, wat heeft geleid tot betere teamcollaboratie.
+Deze leerdoelen hebben bijgedragen aan mijn groei tijdens de stage. Ik heb ze bijgehouden in een logboek en ze gebruikt voor mijn BPV-portfolio en presentatie.
+________________
+
+
+Conclusie en samenvatting
+Deze stage bij Depositado was een intensieve en enorm waardevolle periode waarin ik voor het eerst écht mee mocht draaien in een professioneel, klein digitaal bureau. Ik heb niet alleen meegewerkt aan klantprojecten en bugfixes, maar ook een substantieel intern product (Metransfer) van concept naar productie mogen brengen. Daarnaast heb ik mezelf uitgedaagd met Arch Linux/Omarchy als primaire ontwikkelomgeving, kennis opgedaan over schaalbare architectuur (offloading naar B2, client-side processing) en gewerkt aan persoonlijke vaardigheden zoals Figma, Vim-motions en proactieve communicatie.
+De meest waardevolle ervaringen neem ik mee als:
+* Het inzicht dat schaalbaarheid vaak begint met slimme offloading en browser-capaciteiten benutten in plaats van duurdere servers (Metransfer: van server-crash naar stabiel bij 5 GB uploads/downloads).
+* Het besef hoe krachtig een klein, hecht team kan zijn door korte lijnen, feedbackmomenten en pragmatische toolkeuzes.
+* De overstap naar Arch/Omarchy: een omgeving die me dwingt om dingen écht te begrijpen, razendsnel is en me heeft geleerd dat “zelf bouwen” vaak een goede oplossing is.
+* Pair programming met een mede-stagiair: het heeft niet alleen de codekwaliteit verbeterd, maar ook mijn vertrouwen en snelheid enorm verhoogd.
+* Het belang van UX-details (voortgangsbalk, directe feedback, intuïtieve flows) — iets wat ik voorheen onderschatte, maar nu altijd meeneem.
+* Groei in soft skills: opener vragen om feedback en proactiever communiceren heeft geleid tot betere samenwerking en meer plezier in het werk.
+Deze stage heeft mijn beeld van webdevelopment versterkt: het gaat niet alleen om code schrijven, maar om problemen oplossen, gebruikers écht helpen en continu leren — liefst met tools die je vrijheid geven in plaats van beperken.
+Voor mijn verdere loopbaan neem ik mee dat ik wil blijven werken in kleine, autonome teams waar kwaliteit voorop staat en waar ik ruimte krijg om complexe uitdagingen aan te pakken. Ik zie mezelf in de toekomst het liefst als full-stack developer met sterke focus op performance, security en developer experience — bij voorkeur in een omgeving waar Linux, moderne browser-API’s en cloud-native oplossingen de norm zijn.
+Tot slot wil ik Depositado, mijn praktijkbegeleider André, collega-stagiaires Luka, Joanne en Jayden en het hele team hartelijk bedanken voor het vertrouwen, de vrijheid en de dagelijkse ondersteuning. Het was een stage die ik niet had willen missen — zowel qua groei als qua plezier.
+Ik kijk uit naar wat er nog komt.
